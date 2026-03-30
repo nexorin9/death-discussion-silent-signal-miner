@@ -1,0 +1,49 @@
+# 死亡讨论沉默信号挖掘器 - 配置文件
+# 复制此文件为 config.yaml 并修改相应配置
+
+# NLP提取配置
+nlp:
+  min_risk_factor_length: 2        # 最小风险因素长度
+  max_risk_factor_length: 12      # 最大风险因素长度
+  use_keyword_extraction: true    # 是否使用关键词提取
+  top_k_keywords: 20              # 提取的关键词数量
+  enable_negation_detection: true # 是否启用否定检测
+  enable_fuzzy_matching: true     # 是否启用模糊匹配
+  fuzzy_threshold: 0.85           # 模糊匹配阈值 (0-1)
+  enable_abbreviation_expansion: true  # 是否启用缩写扩展
+
+# 沉默检测配置
+silence:
+  min_silence_years: 2             # 沉默年数阈值（多少年未提及视为沉默）
+  silence_threshold: 30.0          # 沉默分数阈值
+  default_top_silence: 20         # 默认沉默因素显示数量
+
+# LLM配置
+llm:
+  provider: "openai"               # 提供商: openai / anthropic / dummy
+  model: "gpt-4"                   # 模型名称
+  temperature: 0.3                 # 生成温度 (0-1)
+  max_tokens: 2000                # 最大token数
+  timeout: 60                      # 超时时间（秒）
+  max_retries: 3                  # 最大重试次数
+  retry_delay: 1                  # 重试延迟（秒）
+  # api_key: ""                    # API密钥（建议使用环境变量 OPENAI_API_KEY / ANTHROPIC_API_KEY）
+
+# 报告配置
+report:
+  default_format: "html"           # 默认输出格式: html / json / markdown / all
+  default_theme: "light"           # 默认主题: light / dark
+  include_charts: true             # 是否包含图表
+  include_recommendations: true    # 是否包含改进建议
+
+# 日志配置
+logging:
+  level: "INFO"                    # 日志级别: DEBUG / INFO / WARNING / ERROR / CRITICAL
+  file_enabled: false              # 是否输出到文件
+  file_path: "logs/app.log"       # 日志文件路径
+
+# 数据验证配置
+validation:
+  skip_validation: false           # 默认是否跳过数据格式验证
+  encoding: "utf-8"                # 默认文件编码
+  fallback_encoding: "gbk"         # 备选编码

@@ -1,0 +1,256 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "死亡讨论沉默信号分析报告",
+  "description": "死亡讨论沉默信号挖掘器的JSON输出格式 schema",
+  "type": "object",
+  "required": [
+    "generated_date",
+    "data_period",
+    "total_discussions",
+    "total_diseases",
+    "total_departments",
+    "executive_summary",
+    "silence_rankings",
+    "department_comparisons",
+    "temporal_trends",
+    "recommendations",
+    "sections"
+  ],
+  "properties": {
+    "generated_date": {
+      "type": "string",
+      "description": "报告生成日期，ISO 8601格式",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "data_period": {
+      "type": "string",
+      "description": "数据时间范围，格式如 '2020-2024'"
+    },
+    "total_discussions": {
+      "type": "integer",
+      "description": "死亡讨论记录总数",
+      "minimum": 0
+    },
+    "total_diseases": {
+      "type": "integer",
+      "description": "覆盖的病种总数",
+      "minimum": 0
+    },
+    "total_departments": {
+      "type": "integer",
+      "description": "覆盖的科室总数",
+      "minimum": 0
+    },
+    "executive_summary": {
+      "type": "string",
+      "description": "执行摘要文本"
+    },
+    "silence_rankings": {
+      "type": "array",
+      "description": "沉默风险因素排名列表",
+      "items": {
+        "$ref": "#/definitions/SilentSignal"
+      }
+    },
+    "department_comparisons": {
+      "type": "array",
+      "description": "科室沉默对比列表",
+      "items": {
+        "$ref": "#/definitions/DepartmentSilence"
+      }
+    },
+    "temporal_trends": {
+      "$ref": "#/definitions/TemporalTrends"
+    },
+    "recommendations": {
+      "type": "array",
+      "description": "改进建议列表",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "description": "报告章节列表",
+      "items": {
+        "$ref": "#/definitions/ReportSection"
+      }
+    }
+  },
+  "definitions": {
+    "SilentSignal": {
+      "type": "object",
+      "required": [
+        "risk_factor",
+        "occurrence_count",
+        "importance_level",
+        "probable_silence_reason",
+        "affected_departments",
+        "silence_score"
+      ],
+      "properties": {
+        "risk_factor": {
+          "type": "string",
+          "description": "沉默的风险因素名称"
+        },
+        "occurrence_count": {
+          "type": "integer",
+          "description": "在知识库中出现但讨论中从未提及的次数",
+          "minimum": 0
+        },
+        "importance_level": {
+          "type": "string",
+          "description": "重要性等级",
+          "enum": ["关键", "重要", "中等", "一般"]
+        },
+        "probable_silence_reason": {
+          "type": "string",
+          "description": "推测的沉默原因"
+        },
+        "affected_diseases": {
+          "type": "array",
+          "description": "受影响的病种列表",
+          "items": {
+            "type": "string"
+          }
+        },
+        "affected_departments": {
+          "type": "array",
+          "description": "受影响的科室列表",
+          "items": {
+            "type": "string"
+          }
+        },
+        "silence_years": {
+          "type": ["integer", "null"],
+          "description": "沉默的年数"
+        },
+        "silence_score": {
+          "type": "number",
+          "description": "沉默程度评分 (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "DepartmentSilence": {
+      "type": "object",
+      "required": [
+        "department",
+        "total_discussions",
+        "total_expected_risks",
+        "total_mentioned_risks",
+        "silence_rate"
+      ],
+      "properties": {
+        "department": {
+          "type": "string",
+          "description": "科室名称"
+        },
+        "total_discussions": {
+          "type": "integer",
+          "description": "该科室的总讨论数",
+          "minimum": 0
+        },
+        "total_expected_risks": {
+          "type": "integer",
+          "description": "应讨论的高危因素总数",
+          "minimum": 0
+        },
+        "total_mentioned_risks": {
+          "type": "integer",
+          "description": "实际提到的高危因素数",
+          "minimum": 0
+        },
+        "silence_rate": {
+          "type": "number",
+          "description": "沉默率 (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "most_silent_categories": {
+          "type": "array",
+          "description": "最沉默的风险类别列表",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "TemporalTrends": {
+      "type": "object",
+      "required": ["yearly_stats", "years_analyzed"],
+      "properties": {
+        "yearly_stats": {
+          "type": "object",
+          "description": "年度统计数据，key为年份字符串，value为该年沉默的因素列表",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "years_analyzed": {
+          "type": "array",
+          "description": "分析的年份列表",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "ReportSection": {
+      "type": "object",
+      "required": ["title", "content", "section_type", "data", "order"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "章节标题"
+        },
+        "content": {
+          "type": "string",
+          "description": "章节内容（富文本或纯文本）"
+        },
+        "section_type": {
+          "type": "string",
+          "description": "章节类型",
+          "enum": ["text", "summary", "table", "list", "chart"]
+        },
+        "data": {
+          "type": "object",
+          "description": "章节关联的数据"
+        },
+        "order": {
+          "type": "integer",
+          "description": "显示顺序",
+          "minimum": 0
+        }
+      }
+    },
+    "RiskCategory": {
+      "type": "string",
+      "enum": [
+        "手术并发症",
+        "感染相关",
+        "用药错误",
+        "诊断延误",
+        "监测缺失",
+        "营养支持",
+        "凝血功能",
+        "呼吸系统",
+        "心血管系统",
+        "神经系统",
+        "肾功能",
+        "血液系统",
+        "消化系统",
+        "代谢紊乱",
+        "其他"
+      ]
+    },
+    "ImportanceLevel": {
+      "type": "string",
+      "enum": ["关键", "重要", "中等", "一般"]
+    }
+  }
+}
